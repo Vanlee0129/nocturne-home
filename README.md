@@ -21,8 +21,6 @@
   <a href="https://github.com/Vanlee0129/nocturne-home/releases/latest">Download the latest release</a>
 </p>
 
-![Nocturne Home desktop overview in English with climate, media and laundry controls](docs/images/desktop-overview.webp)
-
 ## Panel components
 
 Choose a component below to see what it displays and which Home Assistant entities it uses.
@@ -39,29 +37,45 @@ Choose a component below to see what it displays and which Home Assistant entiti
 
 See indoor temperature and humidity when the living room has matching sensors. The page also includes climate and media controls and quick access to rooms. It shows a laundry card when a compatible appliance is found, or a device shortlist with common controls.
 
+![English desktop overview showing climate, media, laundry and rooms](docs/images/desktop-overview.webp)
+
 ### Climate
 
 Control a `climate` entity's HVAC mode and target temperature where supported. Change rooms with the room tabs. Compatible one-way infrared controllers expose power, temperature and fan commands. A dash appears when there is no temperature reading.
+
+![Climate card with room tabs, current temperature, target temperature and the mode picker](docs/images/components/climate.webp)
 
 ### Media
 
 Play, pause, mute and adjust volume on supported `media_player` entities. Room and device views expose additional controls according to the entity's capabilities.
 
+![TV controls with power, playback, volume and a device details link](docs/images/components/media.webp)
+
 ### Lights and switches
 
 Turn `light` and `switch` entities on or off from device lists that show quick controls. Open the entity row for the full Home Assistant controls.
+
+![Entity list with a light and a switch, each with a power button](docs/images/components/lights-switches.webp)
 
 ### Laundry
 
 See cycle stage, remaining time and recent completed cycles when the appliance integration exposes the relevant data. Compatible devices can also expose power, start, pause, stop and program controls. The device and program pickers open as bottom sheets on phones.
 
+![Dryer detail with a 42-minute countdown, cycle stages and program controls](docs/images/components/laundry.webp)
+
 ### Rooms and device directory
 
 Browse devices using your Home Assistant area assignments. Search the directory by device name, room or model. Standalone entities can appear in the directory too.
 
+![Room cards with artwork and device counts](docs/images/components/rooms.webp)
+
+![Device directory filtered to devices in the study](docs/images/components/device-directory.webp)
+
 ### Entity details
 
 Open Home Assistant's entity dialog for more controls, including covers, fans and locks. Laundry sensor details show recent history when Home Assistant has recorded it. On a keyboard, use the arrow keys to move between panel controls.
+
+![Remote control sensor dialog with its current state and recent activity](docs/images/components/entity-details.webp)
 
 ## Mobile preview
 

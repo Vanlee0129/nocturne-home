@@ -21,8 +21,6 @@
   <a href="https://github.com/Vanlee0129/nocturne-home/releases/latest">下载最新版本</a>
 </p>
 
-![Nocturne Home 英文桌面总览，展示空调、影音和洗烘控件](docs/images/desktop-overview.webp)
-
 ## 面板组件
 
 点选组件可查看它展示的内容，以及使用哪些 Home Assistant 实体。
@@ -39,29 +37,45 @@
 
 当客厅有对应传感器时，首页会显示室内温度和湿度。这里也集中展示温控、影音和房间入口。检测到兼容的洗烘设备时会显示洗烘卡片，否则显示常用设备和快捷操作。
 
+![展示温控、影音、洗烘和房间的英文桌面总览](docs/images/desktop-overview.webp)
+
 ### 温控
 
 支持在 `climate` 实体提供相应功能时切换运行模式和调整目标温度，也可以通过房间标签切换设备。兼容的单向红外遥控支持电源、温度和风速指令。没有温度读数时显示横线。
+
+![含房间标签、当前温度、目标温度和模式选择器的温控卡片](docs/images/components/climate.webp)
 
 ### 影音
 
 支持对 `media_player` 实体执行播放、暂停、静音和音量调节。房间页和设备详情会根据实体能力提供更多控件。
 
+![含电源、播放、音量和设备详情入口的电视控件](docs/images/components/media.webp)
+
 ### 灯光与开关
 
 设备列表中的快捷按钮可以开关 `light` 和 `switch` 实体。点选实体行可打开 Home Assistant 提供的完整控件。
+
+![分别带有电源按钮的灯光与开关实体列表](docs/images/components/lights-switches.webp)
 
 ### 洗烘
 
 设备集成提供相关数据时，可查看当前阶段、剩余时间和近期完成记录。兼容设备还支持电源、启动、暂停、停止和程序选择。手机上的设备与程序选择器从底部打开。
 
+![展示剩余 42 分钟、运行阶段和程序控件的烘干机详情](docs/images/components/laundry.webp)
+
 ### 房间与设备目录
 
 按照 Home Assistant 的区域配置浏览设备，可用名称、所在房间或型号搜索。目录也会列出独立实体。
 
+![带配图和设备数量的房间卡片](docs/images/components/rooms.webp)
+
+![筛选出书房设备的设备目录](docs/images/components/device-directory.webp)
+
 ### 实体详情
 
 窗帘、风扇和门锁等设备的更多控件可从 Home Assistant 的实体弹窗打开。洗烘传感器详情会显示 Home Assistant 已记录的近期状态。使用键盘时，可用方向键在面板控件间移动。
+
+![显示当前状态和近期活动的远程控制传感器弹窗](docs/images/components/entity-details.webp)
 
 ## 手机预览
 
