@@ -1,10 +1,17 @@
-<img src="assets/nocturne-logo.webp" alt="Nocturne Home logo" width="88" height="88">
+<p align="center">
+  <img src="assets/nocturne-logo.webp" alt="Nocturne Home logo" width="88" height="88">
+</p>
 
-# Nocturne Home
+<h1 align="center">Nocturne Home</h1>
 
-A dark, responsive Home Assistant sidebar panel for Xiaomi Home devices. See what's running, reach common controls, and browse devices by room from a phone or desktop.
+<p align="center">
+  A dark, responsive Home Assistant sidebar panel for Xiaomi Home devices. See what's running, reach common controls, and browse devices by room from a phone or desktop.
+</p>
 
-[简体中文](README.zh-CN.md) · [Download the latest release](https://github.com/Vanlee0129/nocturne-home/releases/latest)
+<p align="center">
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="https://github.com/Vanlee0129/nocturne-home/releases/latest">Download the latest release</a>
+</p>
 
 ![Nocturne Home desktop overview in English with climate, media and laundry controls](docs/images/desktop-overview.webp)
 

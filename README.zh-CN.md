@@ -1,10 +1,17 @@
-<img src="assets/nocturne-logo.webp" alt="Nocturne Home 标志" width="88" height="88">
+<p align="center">
+  <img src="assets/nocturne-logo.webp" alt="Nocturne Home 标志" width="88" height="88">
+</p>
 
-# Nocturne Home
+<h1 align="center">Nocturne Home</h1>
 
-Nocturne Home 是一套面向小米米家设备的 Home Assistant 深色侧栏面板。手机和桌面都可以查看设备状态、执行常用操作，也可以按房间浏览设备。
+<p align="center">
+  Nocturne Home 是一套面向小米米家设备的 Home Assistant 深色侧栏面板。手机和桌面都可以查看设备状态、执行常用操作，也可以按房间浏览设备。
+</p>
 
-[English](README.md) · [下载最新版本](https://github.com/Vanlee0129/nocturne-home/releases/latest)
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="https://github.com/Vanlee0129/nocturne-home/releases/latest">下载最新版本</a>
+</p>
 
 ![Nocturne Home 英文桌面总览，展示空调、影音和洗烘控件](docs/images/desktop-overview.webp)
 
