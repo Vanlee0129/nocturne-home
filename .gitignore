@@ -1,5 +1,6 @@
 node_modules/
-dist/
+/dist/*
+!/dist/nocturne-home.js
 .DS_Store
 *.zip
 .env*

@@ -9,6 +9,12 @@ import { moveDirectionalFocus } from "./directional-focus.js";
 import { panelSelect } from "./panel-select.js";
 import css from "./panel.css";
 import tokens from "./tokens.css";
+import bedroomArt from "../assets/bedroom.webp";
+import kitchenArt from "../assets/kitchen.webp";
+import livingCover from "../assets/living-cover.webp";
+import mobileLivingCover from "../assets/mobile-living-cover.webp";
+import logo from "../assets/nocturne-logo.webp";
+import studyArt from "../assets/study.webp";
 
 const icon = (name: string) => html`<ha-icon .icon=${name} aria-hidden="true"></ha-icon>`;
 const roomUrl = (room: Room) => `#room/${encodeURIComponent(room.id)}`;
@@ -21,14 +27,11 @@ const navigation = [
 ];
 
 const features = { pause: 1, volume: 4, mute: 8, previous: 16, next: 32, on: 128, off: 256, play: 16384 };
-const roomArt: Partial<Record<NonNullable<Room["kind"]>, string>> = {living: "living-cover", bedroom: "bedroom", study: "study", kitchen: "kitchen"};
-const asset = (name: string) => new URL(`./assets/${name}.webp`, import.meta.url);
-const art = (name: string, property = "--room-art") => {
-  const url = asset(name);
-  url.searchParams.set("v", "2");
-  return `${property}:url("${url.href}")`;
+const roomArt: Partial<Record<NonNullable<Room["kind"]>, string>> = {
+  living: livingCover, bedroom: bedroomArt, study: studyArt, kitchen: kitchenArt,
 };
-const phoneLivingArt = art("mobile-living-cover", "--phone-room-art");
+const art = (url: string, property = "--room-art") => `${property}:url("${url}")`;
+const phoneLivingArt = art(mobileLivingCover, "--phone-room-art");
 const pageSize = 80;
 const eventTime = new Intl.DateTimeFormat("en-US", {
   month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit",
@@ -334,7 +337,7 @@ class NocturneHomePanel extends LitElement {
               ${icon("mdi:menu")}
             </button>` : nothing}
             <a class="brand" href="#overview">
-              <img src=${asset("nocturne-logo").href} alt="" width="26" height="26">
+              <img src=${logo} alt="" width="26" height="26">
               <span>Nocturne Home</span>
             </a>
             <nav aria-label="Panel navigation">
@@ -384,7 +387,7 @@ class NocturneHomePanel extends LitElement {
     const featured = players.filter(device => device.room.kind === "living");
     const indoor = indoorConditions(home, this.hass);
     return html`
-      <section class="feature" style=${`${art("living-cover")};${phoneLivingArt}`} aria-labelledby="overview-title">
+      <section class="feature" style=${`${art(livingCover)};${phoneLivingArt}`} aria-labelledby="overview-title">
         <header class="feature-heading">
           <div><p>Smart home</p><h1 id="overview-title">Home overview</h1></div>
           <div class="indoor" title="Indoor readings from the living room">${icon("mdi:home-outline")}
@@ -597,7 +600,7 @@ class NocturneHomePanel extends LitElement {
     if (!roomShortcuts.includes(room)) roomShortcuts[4] = room;
     return html`
       <header class="room-cover ${cover ? "with-art" : ""}"
-        style=${room.kind === "living" ? `${art("living-cover")};${phoneLivingArt}` :
+        style=${room.kind === "living" ? `${art(livingCover)};${phoneLivingArt}` :
           cover ? art(cover) : nothing}>
         <p>${icon("mdi:circle-small")} ${countDevices(room.devices.length)}</p>
         <div class="room-cover-bottom"><h1>${room.name}</h1>

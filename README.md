@@ -5,7 +5,7 @@
 <h1 align="center">Nocturne Home</h1>
 
 <p align="center">
-  <a href="#installation"><img alt="Installation: manual" src="https://img.shields.io/badge/install-manual-orange"></a>
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Vanlee0129&amp;repository=nocturne-home&amp;category=plugin"><img alt="HACS custom repository" src="https://img.shields.io/badge/HACS-custom-orange"></a>
   <a href="https://github.com/Vanlee0129/nocturne-home/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Vanlee0129/nocturne-home"></a>
   <a href="https://github.com/Vanlee0129/nocturne-home/releases"><img alt="Release downloads" src="https://img.shields.io/github/downloads/Vanlee0129/nocturne-home/total"></a>
   <a href="https://github.com/Vanlee0129/nocturne-home/actions/workflows/build.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/Vanlee0129/nocturne-home/build.yml?branch=main&amp;label=build"></a>
@@ -87,23 +87,30 @@ All screenshots use sample devices and readings.
 
 ## Installation
 
-1. Add devices through the integrations you use in Home Assistant, then assign them to areas. The panel also lists standalone entities.
-2. Download `nocturne-home.zip` from the [latest release](https://github.com/Vanlee0129/nocturne-home/releases/latest). Extract the included `nocturne-home` folder into your Home Assistant configuration directory's `www` folder. The module should be at `<config>/www/nocturne-home/nocturne-home.js`, with the `assets` folder beside it.
-3. Add this entry to `configuration.yaml`. If the file already contains a `panel_custom` section, append the list item under it.
+### Install with HACS
 
-   ```yaml
-   panel_custom:
-     - name: nocturne-home
-       sidebar_title: Nocturne Home
-       sidebar_icon: mdi:home-variant-outline
-       url_path: nocturne-home
-       module_url: /local/nocturne-home/nocturne-home.js?v=1.1.3
-       require_admin: true
-   ```
+1. [Open Nocturne Home in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=Vanlee0129&repository=nocturne-home&category=plugin). You can also add `Vanlee0129/nocturne-home` through the HACS **Custom repositories** menu and select **Dashboard**.
+2. Download Nocturne Home, then add the sidebar entry below.
 
-4. Check the configuration and restart Home Assistant. Open **Nocturne Home** in the sidebar. [Home Assistant custom panel documentation](https://www.home-assistant.io/integrations/panel_custom/)
+### Install manually
 
-**Upgrading an existing installation?** Extract the new folder and replace your existing Nocturne Home entry with the YAML above. Use your current `url_path` if you want to keep the same sidebar URL.
+Download `nocturne-home.zip` from the [latest release](https://github.com/Vanlee0129/nocturne-home/releases/latest). Extract the included `nocturne-home` folder into your Home Assistant configuration directory's `www` folder. The module should be at `<config>/www/nocturne-home/nocturne-home.js`. Use `/local/nocturne-home/nocturne-home.js?v=1.2.0` as the `module_url` in the sidebar setup below.
+
+### Add the sidebar entry
+
+Add this entry to `configuration.yaml`. If the file already contains a `panel_custom` section, append the list item under it. When switching installation methods, replace the existing entry and keep its `url_path` to retain the sidebar URL.
+
+```yaml
+panel_custom:
+  - name: nocturne-home
+    sidebar_title: Nocturne Home
+    sidebar_icon: mdi:home-variant-outline
+    url_path: nocturne-home
+    module_url: /hacsfiles/nocturne-home/nocturne-home.js
+    require_admin: true
+```
+
+Check the configuration and restart Home Assistant. Open **Nocturne Home** in the sidebar. [Home Assistant custom panel documentation](https://www.home-assistant.io/integrations/panel_custom/)
 
 ## Usage
 
@@ -121,14 +128,17 @@ npm run typecheck
 npm run build
 ```
 
-The source is in `src/`. Type checking uses TypeScript strict mode. The build writes `dist/nocturne-home.js`. To install a development build, copy that file and the `assets/` folder into `<config>/www/nocturne-home/` using the layout above.
+The source is in `src/`. Type checking uses TypeScript strict mode. The build writes `dist/nocturne-home.js` with the artwork embedded. Regenerate it after changing the source. To install a development build, copy that file into `<config>/www/nocturne-home/` using the layout above.
 
 ## Troubleshooting
 
 - **A device or action is missing.** Check that the entity is enabled and available in Home Assistant, then confirm its area assignment and supported actions.
-- **The panel has no artwork.** Check that `www/nocturne-home/assets/` is beside the JavaScript module.
-- **The panel still shows an older version.** Update the version query in `module_url` to match the release, restart Home Assistant, and reload the panel.
+- **The panel still shows an older version.** After updating through HACS, reload the panel. For manual installations, update the version query in `module_url` to match the release, then restart Home Assistant.
 
 ## Credits
 
 The README structure takes inspiration from Mushroom. Room artwork was created with Google Stitch. The example screenshots use Material Design Icons from Pictogrammers. [Mushroom](https://github.com/piitaya/lovelace-mushroom) · [Material Design Icons](https://pictogrammers.com/library/mdi/) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+## License
+
+Nocturne Home is available under the [MIT License](LICENSE). See the [third-party notices](THIRD_PARTY_NOTICES.md) for bundled dependencies.

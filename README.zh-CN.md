@@ -5,7 +5,7 @@
 <h1 align="center">Nocturne Home</h1>
 
 <p align="center">
-  <a href="#安装"><img alt="手动安装" src="https://img.shields.io/badge/install-manual-orange"></a>
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Vanlee0129&amp;repository=nocturne-home&amp;category=plugin"><img alt="HACS 自定义仓库" src="https://img.shields.io/badge/HACS-custom-orange"></a>
   <a href="https://github.com/Vanlee0129/nocturne-home/releases/latest"><img alt="最新版本" src="https://img.shields.io/github/v/release/Vanlee0129/nocturne-home"></a>
   <a href="https://github.com/Vanlee0129/nocturne-home/releases"><img alt="发布包下载量" src="https://img.shields.io/github/downloads/Vanlee0129/nocturne-home/total"></a>
   <a href="https://github.com/Vanlee0129/nocturne-home/actions/workflows/build.yml"><img alt="构建状态" src="https://img.shields.io/github/actions/workflow/status/Vanlee0129/nocturne-home/build.yml?branch=main&amp;label=build"></a>
@@ -87,23 +87,30 @@
 
 ## 安装
 
-1. 在 Home Assistant 中通过你使用的集成接入设备，并为设备指定区域。面板也会列出独立实体。
-2. 从[最新版本](https://github.com/Vanlee0129/nocturne-home/releases/latest)下载 `nocturne-home.zip`。将内含的 `nocturne-home` 文件夹解压到 Home Assistant 配置目录的 `www` 下。模块路径应为 `<config>/www/nocturne-home/nocturne-home.js`，`assets` 文件夹与模块同级。
-3. 将以下配置添加到 `configuration.yaml`。已有 `panel_custom` 时，将列表项追加到原有配置下。
+### 通过 HACS 安装
 
-   ```yaml
-   panel_custom:
-     - name: nocturne-home
-       sidebar_title: Nocturne Home
-       sidebar_icon: mdi:home-variant-outline
-       url_path: nocturne-home
-       module_url: /local/nocturne-home/nocturne-home.js?v=1.1.3
-       require_admin: true
-   ```
+1. [在 HACS 中打开 Nocturne Home](https://my.home-assistant.io/redirect/hacs_repository/?owner=Vanlee0129&repository=nocturne-home&category=plugin)。也可以在 HACS 的 **自定义仓库** 菜单中添加 `Vanlee0129/nocturne-home`，类型选择 **仪表盘（Dashboard）**。
+2. 下载 Nocturne Home，然后按下文添加侧栏入口。
 
-4. 检查配置并重启 Home Assistant，然后在侧栏打开 **Nocturne Home**。[Home Assistant 自定义面板文档](https://www.home-assistant.io/integrations/panel_custom/)
+### 手动安装
 
-**升级现有面板？** 解压新版文件夹，用上面的 YAML 替换现有 Nocturne Home 配置项。想保留原来的侧栏网址，可以沿用当前的 `url_path`。
+从[最新版本](https://github.com/Vanlee0129/nocturne-home/releases/latest)下载 `nocturne-home.zip`，将内含的 `nocturne-home` 文件夹解压到 Home Assistant 配置目录的 `www` 下。模块路径为 `<config>/www/nocturne-home/nocturne-home.js`。配置侧栏入口时，将 `module_url` 设置为 `/local/nocturne-home/nocturne-home.js?v=1.2.0`。
+
+### 添加侧栏入口
+
+在 `configuration.yaml` 中添加以下配置。已有 `panel_custom` 时，将列表项追加到原有配置下。切换安装方式时可以沿用现有的 `url_path`，并替换原来的面板条目。
+
+```yaml
+panel_custom:
+  - name: nocturne-home
+    sidebar_title: Nocturne Home
+    sidebar_icon: mdi:home-variant-outline
+    url_path: nocturne-home
+    module_url: /hacsfiles/nocturne-home/nocturne-home.js
+    require_admin: true
+```
+
+检查配置并重启 Home Assistant，然后在侧栏打开 **Nocturne Home**。[Home Assistant 自定义面板文档](https://www.home-assistant.io/integrations/panel_custom/)
 
 ## 使用
 
@@ -121,14 +128,17 @@ npm run typecheck
 npm run build
 ```
 
-源码位于 `src/`，使用 TypeScript 严格模式检查。构建产物为 `dist/nocturne-home.js`。测试本地构建时，按安装章节的目录结构将该文件和 `assets/` 复制到 `<config>/www/nocturne-home/`。
+源码位于 `src/`，使用 TypeScript 严格模式检查。构建产物为 `dist/nocturne-home.js`，其中包含配图。修改源码后应重新构建该文件。测试本地构建时，按安装章节的目录结构将该文件复制到 `<config>/www/nocturne-home/`。
 
 ## 常见问题
 
 - **设备或按钮没有出现。** 检查实体是否已启用并在 Home Assistant 中可用，再确认其区域和支持的操作。
-- **页面没有封面图。** 检查 `www/nocturne-home/assets/` 是否与 JavaScript 模块同级。
-- **页面仍是旧版。** 将 `module_url` 中的版本号改为当前发布版本，然后重启 Home Assistant 并重新加载面板。
+- **页面仍是旧版。** 通过 HACS 安装时，下载更新后重新加载面板。手动安装时，将 `module_url` 中的版本号改为当前发布版本，再重启 Home Assistant。
 
 ## 致谢
 
 README 结构参考 Mushroom。房间插图使用 Google Stitch 生成，截图图标来自 Pictogrammers 的 Material Design Icons。[Mushroom](https://github.com/piitaya/lovelace-mushroom) · [Material Design Icons](https://pictogrammers.com/library/mdi/) · [第三方声明](THIRD_PARTY_NOTICES.md)
+
+## 许可证
+
+项目采用 [MIT 许可证](LICENSE)。[第三方声明](THIRD_PARTY_NOTICES.md)列出了依赖项的许可信息。
