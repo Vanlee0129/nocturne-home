@@ -8,6 +8,7 @@
   <a href="#安装"><img alt="手动安装" src="https://img.shields.io/badge/install-manual-orange"></a>
   <a href="https://github.com/Vanlee0129/nocturne-home/releases/latest"><img alt="最新版本" src="https://img.shields.io/github/v/release/Vanlee0129/nocturne-home"></a>
   <a href="https://github.com/Vanlee0129/nocturne-home/releases"><img alt="发布包下载量" src="https://img.shields.io/github/downloads/Vanlee0129/nocturne-home/total"></a>
+  <a href="https://github.com/Vanlee0129/nocturne-home/actions/workflows/build.yml"><img alt="构建状态" src="https://img.shields.io/github/actions/workflow/status/Vanlee0129/nocturne-home/build.yml?branch=main&amp;label=build"></a>
   <a href="tsconfig.json"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-blue?logo=typescript"></a>
 </p>
 

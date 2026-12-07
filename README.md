@@ -8,6 +8,7 @@
   <a href="#installation"><img alt="Installation: manual" src="https://img.shields.io/badge/install-manual-orange"></a>
   <a href="https://github.com/Vanlee0129/nocturne-home/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Vanlee0129/nocturne-home"></a>
   <a href="https://github.com/Vanlee0129/nocturne-home/releases"><img alt="Release downloads" src="https://img.shields.io/github/downloads/Vanlee0129/nocturne-home/total"></a>
+  <a href="https://github.com/Vanlee0129/nocturne-home/actions/workflows/build.yml"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/Vanlee0129/nocturne-home/build.yml?branch=main&amp;label=build"></a>
   <a href="tsconfig.json"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-blue?logo=typescript"></a>
 </p>
 
