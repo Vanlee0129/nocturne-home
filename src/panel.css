@@ -156,6 +156,16 @@ h3 { font-size: 15px; line-height: 20px; font-weight: 500; }
 .room-controls > *, .detail-remote .remote { display: flex; flex-direction: column; gap: 12px; justify-content: space-between; min-height: 336px; padding: 20px; }
 .room-remote .power { width: 100%; gap: 12px; }
 .room-adjustments .action { background: var(--surface-raised); }
+.climate-setpoint { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; align-items: center; gap: 8px; }
+.climate-setpoint span { min-width: 0; text-align: center; }
+.climate-setpoint small { display: block; color: var(--muted); font-size: 13px; }
+.entity-row { display: flex; align-items: center; gap: 6px; padding-inline-end: 8px; border-bottom: 1px solid var(--line); }
+.entity-row:last-child { border-bottom: 0; }
+.entity-row .status-row { flex: 1; min-width: 0; border-bottom: 0; }
+.entity-row > .action { min-width: 40px; min-height: 40px; padding-inline: 6px; }
+.quick-entities h2 { display: flex; align-items: center; gap: 8px; }
+.quick-entities .status-row { padding-inline: 4px; }
+.show-more { margin: 16px auto 0; }
 .room-phone-adjustments, .laundry-phone-back, .laundry-location, .panel-select-prefix { display: none; }
 .room-tv-actions, .room-volume-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .media-offline { display: grid; place-content: center; justify-items: center; min-height: 106px; color: var(--muted); gap: 8px; font-size: 13px; }
@@ -307,7 +317,7 @@ button.summary-row:hover { background: var(--surface-high); }
     align-items: flex-start;
     gap: 12px;
     background: linear-gradient(to top,#111317 0%,#11131770 54%,#11131715 92%),
-      url("/local/cinema-home-panel/assets/mobile-living-cover.webp") center / cover no-repeat;
+      var(--phone-room-art) center / cover no-repeat;
   }
   .indoor { min-height: 36px; padding: 6px 12px; background: #131416c7; font-size: 14px; }
   .indoor ha-icon { --mdc-icon-size: 16px; }
@@ -327,6 +337,7 @@ button.summary-row:hover { background: var(--surface-high); }
   .washer-label > span { grid-area: 2 / 3; align-self: end; color: var(--muted); font-size: 13px; padding-bottom: 3px; }
   .quick-laundry .laundry-actions { grid-area: 3 / 1 / 4 / -1; gap: 10px; }
   .quick-media { grid-row: 3; }
+  .quick-entities { grid-row: 1; }
   .quick-laundry .action-content ha-icon { display: inline-grid; }
   .washer-label .panel-select-trigger {
     min-height: 30px; border: 1px solid var(--line); background: transparent; border-radius: 8px;

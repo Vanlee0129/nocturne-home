@@ -48,41 +48,63 @@ const kindSpecs = [
   [/\.scales\./, "other", "mdi:scale-bathroom"],
 ];
 
-const domain = entity => entity.entity_id.split(".")[0];
+export const domain = entity => entity.entity_id.split(".")[0];
+
+const entityIcons = {
+  light: "mdi:lightbulb-outline", switch: "mdi:toggle-switch-outline",
+  fan: "mdi:fan", cover: "mdi:blinds", lock: "mdi:lock-outline",
+  climate: "mdi:thermostat", media_player: "mdi:speaker",
+  sensor: "mdi:gauge", binary_sensor: "mdi:checkbox-marked-circle-outline",
+  vacuum: "mdi:robot-vacuum", water_heater: "mdi:water-boiler",
+  humidifier: "mdi:air-humidifier", button: "mdi:gesture-tap-button",
+  select: "mdi:format-list-bulleted", number: "mdi:numeric",
+};
+
+const entityPriority = ["climate", "media_player", "light", "switch", "fan", "cover", "lock", "vacuum",
+  "water_heater", "humidifier", "sensor", "binary_sensor", "button", "select", "number"];
+export const entityIcon = entity => entity.icon || entityIcons[domain(entity)] || "mdi:devices";
 const withoutAccount = name => name.replace(/^\d+的/, "").trim();
 const order = room => roomOrder.includes(room.kind) ? roomOrder.indexOf(room.kind) : roomOrder.length;
 const normalized = value => value.trim().toLowerCase().replace(/[\s-]+/g, "_");
 const roomKind = area => Object.keys(roomAliases).find(kind =>
   roomAliases[kind].includes(normalized(area.area_id)) || roomAliases[kind].includes(normalized(area.name)));
 
-export function organize(areas, devices, registry) {
-  const byDevice = new Map();
-  for (const entity of registry) {
-    if (entity.platform !== "xiaomi_home" || !entity.device_id) continue;
-    if (!byDevice.has(entity.device_id)) byDevice.set(entity.device_id, []);
-    if (!entity.disabled_by && !entity.hidden_by) byDevice.get(entity.device_id).push(entity);
-  }
+export function organize(areas, devices, registry, states = {}) {
   const rooms = areas.map(area => {
     const kind = roomKind(area);
     return { id:area.area_id, name:area.name, kind, icon:area.icon || roomIcons[kind] || "mdi:floor-plan", devices:[] };
   });
   rooms.push({id: "unassigned", name: "Unassigned", icon: roomIcons.unassigned, devices: []});
   const byRoom = new Map(rooms.map(room => [room.id, room]));
+  const devicesById = new Map(devices.map(device => [device.id, device]));
+  const groups = new Map();
+  for (const entity of registry) {
+    if (entity.disabled_by || entity.hidden_by || !Object.hasOwn(entityIcons, domain(entity))) continue;
+    const device = devicesById.get(entity.device_id);
+    if (device?.disabled_by) continue;
+    const area = entity.area_id ?? device?.area_id;
+    const room = byRoom.get(area) ?? byRoom.get("unassigned");
+    const defaultRoom = byRoom.get(device?.area_id) ?? byRoom.get("unassigned");
+    const id = device ? (room === defaultRoom ? device.id : `${device.id}@${room.id}`) : entity.entity_id;
+    if (!groups.has(id)) groups.set(id, {id, device, room, entities:[]});
+    groups.get(id).entities.push(entity);
+  }
   const items = [];
-  for (const device of devices) {
-    if (!byDevice.has(device.id) || device.disabled_by) continue;
-    const entities = byDevice.get(device.id);
-    const [ , kind, icon ] = kindSpecs.find(([pattern]) => pattern.test(device.model ?? "")) ??
-      [null, "other", "mdi:devices"];
-    const room = byRoom.get(device.area_id) ?? byRoom.get("unassigned");
+  for (const {id, device, room, entities} of groups.values()) {
+    const primary = entityPriority.map(type => entities.find(entity => domain(entity) === type)).find(Boolean);
+    const [ , kind, icon ] = kindSpecs.find(([pattern]) => pattern.test(device?.model ?? "")) ??
+      [null, domain(primary), entityIcon(primary)];
     const entry = {
-      id: device.id,
-      name: withoutAccount(device.name_by_user || device.name || device.model || "Device"),
-      model: device.model,
+      id,
+      deviceId: device?.id,
+      name: withoutAccount(device?.name_by_user || device?.name || entityLabel(primary, states[primary.entity_id])),
+      model: device?.model,
       room,
       kind,
       icon,
       entities,
+      primary,
+      climate: entities.find(entity => domain(entity) === "climate"),
       player: entities.find(entity => domain(entity) === "media_player"),
       commands: Object.fromEntries(remoteActions.map(action => [
         action.key,
@@ -94,13 +116,26 @@ export function organize(areas, devices, registry) {
   }
   const ordered = rooms.filter(room => room.devices.length > 0)
     .sort((a, b) => order(a) - order(b) || a.name.localeCompare(b.name, "en"));
-  const air = items.filter(item => item.kind === "ac" && (item.commands.on || item.commands.off))
+  const air = items.filter(item => item.climate || item.kind === "ac" && (item.commands.on || item.commands.off))
     .sort((a, b) => order(a.room) - order(b.room));
   return { rooms: ordered, devices: items, air };
 }
 
-export function entityLabel(entity) {
-  return (entity.name || entity.original_name || entity.entity_id)
+export function quickToggle(state, entity) {
+  if (!["light", "switch"].includes(domain(entity)) || !["on", "off"].includes(state?.state)) return null;
+  return state.state === "on" ? "turn_off" : "turn_on";
+}
+
+export function climateTarget(state, direction) {
+  const {temperature, min_temp, max_temp, target_temp_step, supported_features} = state?.attributes ?? {};
+  if (!usable(state) || !(supported_features & 1) || !Number.isFinite(temperature)) return;
+  const step = Number.isFinite(target_temp_step) && target_temp_step > 0 ? target_temp_step : 1;
+  const target = Number(Math.max(min_temp ?? -Infinity, Math.min(max_temp ?? Infinity, temperature + step * direction)).toFixed(3));
+  return target !== temperature ? target : undefined;
+}
+
+export function entityLabel(entity, state) {
+  return (entity.name || entity.original_name || state?.attributes.friendly_name || entity.entity_id)
     .trim().replace(/^\*\s*/, "");
 }
 
@@ -116,8 +151,11 @@ export function displayState(hass, state) {
 
 export function homeStatus(home, hass) {
   return statusSpecs.map(spec => {
-    const candidates = home.devices.filter(device => device.kind === spec.kind);
-    const matchField = device => device.entities.find(entity => domain(entity) === "sensor" && spec.field.test(entity.entity_id));
+    const candidates = home.devices.filter(device => device.kind === spec.kind ||
+      spec.kind === "lock" && device.entities.some(entity => domain(entity) === "lock"));
+    const matchField = device => device.entities.find(entity => domain(entity) === "sensor" &&
+      (spec.field.test(entity.entity_id) ||
+      spec.kind === "lock" && hass.states[entity.entity_id]?.attributes.device_class === "battery"));
     const device = candidates.find(candidate => usable(hass.states[matchField(candidate)?.entity_id])) ??
       candidates.find(matchField);
     if (!device) return null;

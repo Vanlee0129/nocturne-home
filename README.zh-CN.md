@@ -5,7 +5,7 @@
 <h1 align="center">Nocturne Home</h1>
 
 <p align="center">
-  Nocturne Home 是一套面向小米米家设备的 Home Assistant 深色侧栏面板。手机和桌面都可以查看设备状态、执行常用操作，也可以按房间浏览设备。
+  Nocturne Home 是一套支持手机和桌面的 Home Assistant 控制面板。按房间查看设备，把日常操作集中在一个界面。
 </p>
 
 <p align="center">
@@ -17,9 +17,10 @@
 
 ## 功能
 
-- **总览** 集中展示空调遥控、影音、洗烘倒计时，以及设备提供的出水 TDS 和门锁电量。
+- **总览** 集中展示温控、影音、常用设备操作和传感器读数。
+- **标准实体** 支持温控模式和目标温度、灯光和开关、影音播放和音量。窗帘、风扇、门锁等设备的更多操作可从实体详情打开。
 - **房间与设备** 按 Home Assistant 的区域划分展示设备。设备列表支持按名称、房间或型号搜索。
-- **洗烘详情** 展示当前阶段、剩余时间、可用程序及遥控选项。手机上，洗烘设备与程序共用一套底部选择面板。
+- **洗烘详情** 在兼容设备上展示阶段、剩余时间和程序控制。手机上的选择器从底部打开。
 - **键盘操作** 支持用方向键在常用控件之间移动，也支持通过键盘选择菜单选项。
 
 ## 手机预览
@@ -32,28 +33,28 @@
 
 ## 安装
 
-1. 在 Home Assistant 配置 Xiaomi Home 集成，确认设备已导入，并为设备指定区域。[Xiaomi Home 集成](https://github.com/XiaoMi/ha_xiaomi_home)
-2. 从[最新版本](https://github.com/Vanlee0129/nocturne-home/releases/latest)下载 `nocturne-home.zip`。将内含的 `cinema-home-panel` 文件夹解压到 Home Assistant 配置目录的 `www` 下。模块路径应为 `<config>/www/cinema-home-panel/cinema-home-panel.js`，`assets` 文件夹与模块同级。
+1. 在 Home Assistant 中通过你使用的集成接入设备，并为设备指定区域。面板也会列出独立实体。
+2. 从[最新版本](https://github.com/Vanlee0129/nocturne-home/releases/latest)下载 `nocturne-home.zip`。将内含的 `nocturne-home` 文件夹解压到 Home Assistant 配置目录的 `www` 下。模块路径应为 `<config>/www/nocturne-home/nocturne-home.js`，`assets` 文件夹与模块同级。
 3. 将以下配置添加到 `configuration.yaml`。已有 `panel_custom` 时，将列表项追加到原有配置下。
 
    ```yaml
    panel_custom:
-     - name: cinema-home-panel
+     - name: nocturne-home
        sidebar_title: Nocturne Home
        sidebar_icon: mdi:home-variant-outline
        url_path: cinema-home
-       module_url: /local/cinema-home-panel/cinema-home-panel.js?v=1.0.2
+       module_url: /local/nocturne-home/nocturne-home.js?v=1.1.0
        require_admin: true
    ```
 
 4. 检查配置并重启 Home Assistant，然后在侧栏打开 **Nocturne Home**。[Home Assistant 自定义面板文档](https://www.home-assistant.io/integrations/panel_custom/)
 
-**升级现有面板？** 用安装包内的文件覆盖现有面板，再按上面的配置更新侧栏标题和版本参数。
+**升级现有面板？** 解压新版文件夹，用上面的 YAML 替换现有 Nocturne Home 配置项。想保留原来的侧栏网址，可以沿用当前的 `url_path`。
 
 ## 使用
 
-- 将小米设备分配到对应区域。面板中的设备名称和房间名称来自 Home Assistant。
-- 面板自动识别兼容的 Xiaomi Home 实体，并显示设备支持的操作。洗烘操作还取决于当前运行阶段及设备的远程控制状态。
+- 在 Home Assistant 中为设备或独立实体指定区域。面板中的名称和状态来自 Home Assistant。
+- 面板可读取不同集成提供的标准实体。兼容的红外遥控和洗烘设备能显示额外控件，具体取决于对应集成提供的实体和操作。
 - 红外空调可以接收指令，但部分机型不会回传温度。没有读数时，面板显示横线。
 
 ## 开发
@@ -65,12 +66,12 @@ npm ci
 npm run build
 ```
 
-构建产物为 `dist/cinema-home-panel.js`。测试本地构建时，按安装章节的目录结构将该文件和 `assets/` 复制到 `<config>/www/cinema-home-panel/`。
+构建产物为 `dist/nocturne-home.js`。测试本地构建时，按安装章节的目录结构将该文件和 `assets/` 复制到 `<config>/www/nocturne-home/`。
 
 ## 常见问题
 
-- **设备或按钮没有出现。** 检查 Xiaomi Home 集成、设备区域，以及对应实体在 Home Assistant 中是否可用。
-- **页面没有封面图。** 检查 `www/cinema-home-panel/assets/` 是否与 JavaScript 模块同级。
+- **设备或按钮没有出现。** 检查实体是否已启用并在 Home Assistant 中可用，再确认其区域和支持的操作。
+- **页面没有封面图。** 检查 `www/nocturne-home/assets/` 是否与 JavaScript 模块同级。
 - **页面仍是旧版。** 将 `module_url` 中的版本号改为当前发布版本，然后重启 Home Assistant 并重新加载面板。
 
 ## 致谢

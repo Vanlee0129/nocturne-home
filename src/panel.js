@@ -1,6 +1,6 @@
 import { LitElement, html, nothing, unsafeCSS } from "lit";
 import { repeat } from "lit/directives/repeat.js";
-import { displayState, entityLabel, homeStatus, indoorConditions, laundryEntities, laundryStatus, organize, remoteActions, usable, weatherNow } from "./home.js";
+import { climateTarget, displayState, domain, entityIcon, entityLabel, homeStatus, indoorConditions, laundryEntities, laundryStatus, organize, quickToggle, remoteActions, usable, weatherNow } from "./home.js";
 import { moveDirectionalFocus } from "./directional-focus.js";
 import { panelSelect } from "./panel-select.js";
 import css from "./panel.css";
@@ -18,8 +18,10 @@ const navigation = [
 
 const features = { pause: 1, volume: 4, mute: 8, previous: 16, next: 32, on: 128, off: 256, play: 16384 };
 const roomArt = {living: "living-cover", bedroom: "bedroom", study: "study", kitchen: "kitchen"};
-const art = name => `--room-art: url("/local/cinema-home-panel/assets/${name}.webp")`;
-const phoneLivingArt = '--phone-room-art: url("/local/cinema-home-panel/assets/mobile-living-cover.webp")';
+const asset = name => new URL(`./assets/${name}.webp`, import.meta.url).href;
+const art = (name, property = "--room-art") => `${property}:url("${asset(name)}")`;
+const phoneLivingArt = art("mobile-living-cover", "--phone-room-art");
+const pageSize = 80;
 const eventTime = new Intl.DateTimeFormat("en-US", {
   month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit",
 });
@@ -39,6 +41,7 @@ class NocturneHomePanel extends LitElement {
     failed: { state: true },
     selection: { state: true },
     search: { state: true },
+    visibleDevices: { state: true },
     busy: { state: true },
     feedback: { state: true },
     inspection: { state: true },
@@ -51,6 +54,7 @@ class NocturneHomePanel extends LitElement {
     super();
     this.locationState = this.readLocation();
     this.search = "";
+    this.visibleDevices = pageSize;
     this.loading = false;
     this.failed = false;
     this.handleHash = () => {
@@ -136,7 +140,7 @@ class NocturneHomePanel extends LitElement {
       const [areas, devices, entities] = await Promise.all(
         ["area", "device", "entity"].map(key => this.hass.callWS({type: `config/${key}_registry/list`}))
       );
-      this.home = organize(areas, devices, entities);
+      this.home = organize(areas, devices, entities, this.hass.states);
     } catch (error) {
       this.failed = true;
       console.warn("Nocturne Home could not read the device registry", error);
@@ -270,7 +274,7 @@ class NocturneHomePanel extends LitElement {
               ${icon("mdi:menu")}
             </button>` : nothing}
             <a class="brand" href="#overview">
-              <img src="/local/cinema-home-panel/assets/nocturne-logo.webp" alt="" width="26" height="26">
+              <img src=${asset("nocturne-logo")} alt="" width="26" height="26">
               <span>Nocturne Home</span>
             </a>
             <nav aria-label="Panel navigation">
@@ -314,7 +318,7 @@ class NocturneHomePanel extends LitElement {
     const featured = players.filter(device => device.room.kind === "living");
     const indoor = indoorConditions(this.home, this.hass);
     return html`
-      <section class="feature" style=${art("living-cover")} aria-labelledby="overview-title">
+      <section class="feature" style=${`${art("living-cover")};${phoneLivingArt}`} aria-labelledby="overview-title">
         <header class="feature-heading">
           <div><p>Smart home</p><h1 id="overview-title">Home overview</h1></div>
           <div class="indoor" title="Indoor readings from the living room">${icon("mdi:home-outline")}
@@ -323,7 +327,7 @@ class NocturneHomePanel extends LitElement {
         <div class="control-grid">
           ${this.renderRemote(selected, true)}
           ${this.renderOverviewMedia(featured.length ? featured : players)}
-          ${this.renderQuickLaundry(selectedLaundry, laundry)}
+          ${selectedLaundry ? this.renderQuickLaundry(selectedLaundry, laundry) : this.renderQuickDevices()}
         </div>
       </section>
       ${this.renderRooms(true)}
@@ -337,7 +341,17 @@ class NocturneHomePanel extends LitElement {
     `;
   }
 
+  renderClimateSwitcher(device) {
+    return html`<div class="segments" role="group" aria-label="Choose climate device">
+      ${this.home.air.map(item => html`<button class="action" type="button" aria-pressed=${item.id === device.id}
+        title=${item.name} @click=${() => { this.selection = item.id; }}>
+        <span class="action-content">${item.room.name}</span>
+      </button>`)}
+    </div>`;
+  }
+
   renderRemote(device, showRooms = false, showDeviceLink = false) {
+    if (device?.climate) return this.renderClimate(device, showRooms, showDeviceLink);
     const roomTitle = device?.name;
     return html`
       <section class="remote ${showRooms ? "overview-remote" : "room-remote"}" aria-label="Air conditioner remote">
@@ -346,10 +360,8 @@ class NocturneHomePanel extends LitElement {
             <h2>${showRooms ? "Climate" : roomTitle ?? "Climate"}</h2>
             ${showRooms ? nothing : html`<p>One-way infrared remote</p>`}
           </div></div>
-          ${showRooms && device ? html`<div class="segments" role="group" aria-label="Choose air conditioner">
-            ${this.home.air.map(item => html`<button class="action" type="button" aria-pressed=${item.id === device.id ? "true" : "false"}
-              @click=${() => { this.selection = item.id; }}><span class="action-content">${item.room.name}</span></button>`)}
-          </div>` : showRooms ? nothing : html`<span class="state-chip">IR remote</span>`}
+          ${showRooms && device ? this.renderClimateSwitcher(device) :
+            showRooms ? nothing : html`<span class="state-chip">IR remote</span>`}
         </header>
         ${device ? html`
           <div class="air-summary">
@@ -372,8 +384,48 @@ class NocturneHomePanel extends LitElement {
             </div>`}
           ${showDeviceLink ? html`<a class="action device-details" href=${deviceUrl(device)}>
             <span class="action-content">${icon("mdi:tune-variant")}Air conditioner details</span></a>` : nothing}
-        ` : html`<p class="remote-empty">No compatible IR air conditioner found.</p>`}
+        ` : html`<p class="remote-empty">No climate entities found.</p>`}
       </section>`;
+  }
+
+  renderClimate(device, showRooms, showDeviceLink) {
+    const id = device.climate.entity_id;
+    const state = this.hass.states[id];
+    const data = state?.attributes;
+    const enabled = usable(state) && this.endpoint(id);
+    const modes = Array.isArray(data?.hvac_modes) ? data.hvac_modes : [];
+    const modeLabel = mode => mode.replaceAll("_", " ").replace(/^./, char => char.toUpperCase());
+    const unit = this.hass.config?.unit_system?.temperature ?? "°C";
+    const setpoint = Number.isFinite(data?.temperature) ? `${data.temperature}${unit}` : "—";
+    const current = Number.isFinite(data?.current_temperature) ? `${data.current_temperature}${unit}` : "—";
+    const adjust = (change, label, symbol) => {
+      const temperature = climateTarget(state, change);
+      return this.action(label, {
+        symbol, iconOnly:true, disabled:!enabled || temperature === undefined,
+        run:() => void this.invoke("climate", "set_temperature", id, label, {temperature}),
+      });
+    };
+    return html`<section class="remote ${showRooms ? "overview-remote" : "room-remote"}" aria-label="Climate controls">
+      <header class="remote-heading">
+        <div class="remote-title">${icon("mdi:thermostat")}<h2>${showRooms ? "Climate" : device.name}</h2></div>
+        ${showRooms ? this.renderClimateSwitcher(device) : html`<span class="state-chip">${displayState(this.hass, state)}</span>`}
+      </header>
+      <div class="air-summary">
+        <div><div class="telemetry">${current}</div><p class="remote-note">${device.room.name} · ${displayState(this.hass, state)}</p></div>
+        ${modes.length && state ? panelSelect({
+          id:`climate-mode-${device.id}`, label:"Climate mode", value:state.state, disabled:!enabled,
+          options:modes.map(mode => ({value:mode,label:modeLabel(mode)})),
+          onChange:hvac_mode => void this.invoke("climate", "set_hvac_mode", id, "Climate mode", {hvac_mode}),
+        }) : nothing}
+      </div>
+      <div class="climate-setpoint" role="group" aria-label="Target temperature">
+        ${adjust(-1, "Temp down", "mdi:minus")}
+        <span><small>Target</small><strong>${setpoint}</strong></span>
+        ${adjust(1, "Temp up", "mdi:plus")}
+      </div>
+      ${showDeviceLink ? html`<a class="action device-details" href=${deviceUrl(device)}>
+        <span class="action-content">Device details</span></a>` : nothing}
+    </section>`;
   }
 
   renderStepper(device, label, start) {
@@ -390,6 +442,18 @@ class NocturneHomePanel extends LitElement {
       symbol:showIcon ? action.icon : undefined, style, iconOnly, disabled:!this.endpoint(id),
       run:() => void this.invoke("button", "press", id, action.label),
     });
+  }
+
+  renderQuickDevices() {
+    const entries = this.home.devices.flatMap(device =>
+      device.entities.filter(entity => ["light","switch","fan","cover","lock"].includes(domain(entity))));
+    const visible = entries.sort((a, b) => Number(["light","switch"].includes(domain(b))) -
+      Number(["light","switch"].includes(domain(a)))).slice(0, 3);
+    return html`<section class="quick-entities" aria-labelledby="quick-entities-heading">
+      <h2 id="quick-entities-heading">${icon("mdi:devices")}Devices</h2>
+      ${visible.length ? this.renderEntityList(visible) :
+        html`<a class="quiet-link" href="#devices">Browse devices ${icon("mdi:chevron-right")}</a>`}
+    </section>`;
   }
 
   renderQuickLaundry(selected, devices) {
@@ -450,7 +514,7 @@ class NocturneHomePanel extends LitElement {
             <span class="room-icon">${icon(room.icon)}</span>
             <strong>${room.name}</strong><small>${countDevices(room.devices.length)}</small>
           </a>`)}
-      </div>` : html`<p class="empty">No Xiaomi Home devices found.</p>`}
+      </div>` : html`<p class="empty">No devices found.</p>`}
     </section>`;
   }
 
@@ -460,9 +524,9 @@ class NocturneHomePanel extends LitElement {
 
   renderRoom(room) {
     if (!room) return this.notFound("Room not found", "#rooms", "Back to rooms");
-    const air = room.devices.filter(device => device.kind === "ac");
+    const air = this.home.air.filter(device => device.room === room);
     const players = room.devices.filter(device => device.player);
-    const other = room.devices.filter(device => device.kind !== "ac" && !device.player);
+    const other = room.devices.filter(device => !air.includes(device) && !device.player);
     const roomShortcuts = this.home.rooms.slice(0, 5);
     if (!roomShortcuts.includes(room)) roomShortcuts[4] = room;
     return html`
@@ -482,9 +546,10 @@ class NocturneHomePanel extends LitElement {
       ${other.length ? html`<section class="status room-devices" aria-label="Room devices">
         ${repeat(other, device => device.id, device => {
           const laundry = laundryEntities(device);
-          const stats = laundry && laundryStatus(this.hass, laundry);
+          const state = laundry ? laundryStatus(this.hass, laundry).label :
+            displayState(this.hass, this.hass.states[device.primary.entity_id]);
           return html`<a class="room-device" href=${deviceUrl(device)}>${icon(device.icon)}
-            <span>${laundry?.name ?? device.name}</span><small>${stats?.label ?? ""}</small></a>`;
+            <span>${laundry?.name ?? device.name}</span><small>${state}</small></a>`;
         })}
       </section>` : nothing}`;
   }
@@ -494,15 +559,21 @@ class NocturneHomePanel extends LitElement {
     const devices = this.home.devices.filter(device => !needle ||
       `${device.name} ${device.room.name} ${device.model ?? ""}`.toLocaleLowerCase("en-US").includes(needle));
     const deviceStatuses = new Map(homeStatus(this.home, this.hass).map(status => [status.device.id, status]));
-    const order = new Map(devices.map((device, index) => [device.id, index]));
+    const order = new Map(devices.slice(0, this.visibleDevices).map((device, index) => [device.id, index]));
     return html`
       <header class="page-heading device-directory-heading">
         <div><h1>Devices</h1><p>${countDevices(devices.length)}</p></div>
         <label class="search">${icon("mdi:magnify")}<input type="search" aria-label="Search devices"
-          placeholder="Search devices or rooms…" .value=${this.search} @input=${event => { this.search = event.target.value; }}></label>
+          placeholder="Search devices or rooms…" .value=${this.search} @input=${event => {
+            this.search = event.target.value;
+            this.visibleDevices = pageSize;
+          }}></label>
       </header>
       <div class="device-directory">${devices.length ? this.renderDeviceList(order, deviceStatuses) :
-        html`<p class="empty">No devices match your search.</p>`}</div>`;
+        html`<p class="empty">No devices match your search.</p>`}</div>
+      ${devices.length > this.visibleDevices ? this.action("Show more devices", {
+        style:"show-more", run:() => { this.visibleDevices += pageSize; },
+      }) : nothing}`;
   }
 
   renderDeviceList(order, deviceStatuses) {
@@ -511,14 +582,14 @@ class NocturneHomePanel extends LitElement {
         <section class="directory-group">
           <h2>${room.name}</h2>
           ${repeat(room.devices.filter(device => order.has(device.id)), device => device.id, device => {
-        const state = this.hass.states[device.player?.entity_id];
+        const state = this.hass.states[device.primary.entity_id];
         const laundry = laundryEntities(device);
         const laundryReading = laundry && laundryStatus(this.hass, laundry);
         const reading = deviceStatuses.get(device.id);
-        const description = device.kind === "ac" ? "IR remote" : state ? displayState(this.hass, state) :
-          laundryReading ? [laundryReading.phase ?? laundryReading.label,
-            laundryReading.minutes === undefined ? null : `${laundryReading.minutes} min left`].filter(Boolean).join(" · ") :
-          reading ? `${reading.detail} ${reading.value}` : "";
+        const description = laundryReading ? [laundryReading.phase ?? laundryReading.label,
+          laundryReading.minutes === undefined ? null : `${laundryReading.minutes} min left`].filter(Boolean).join(" · ") :
+          device.kind === "ac" && !device.climate ? "IR remote" :
+          reading ? `${reading.detail} ${reading.value}` : displayState(this.hass, state);
         return html`<a class="status-row device-row" href=${deviceUrl(device)} style=${`--device-order:${order.get(device.id)}`}>
           <span class="status-icon">${icon(device.icon)}</span>
           <span class="row-name">${device.name}<small>${device.room.name}</small></span>
@@ -531,22 +602,45 @@ class NocturneHomePanel extends LitElement {
 
   renderDevice(device) {
     if (!device) return this.notFound("Device not found", "#devices", "Back to devices");
-    const sensors = device.entities.filter(entity => /^(sensor|binary_sensor)\./.test(entity.entity_id));
     const laundry = laundryEntities(device);
-    if (laundry) return this.renderLaundryDetail(device, laundry, sensors);
+    if (laundry) return this.renderLaundryDetail(device, laundry,
+      device.entities.filter(entity => ["sensor","binary_sensor"].includes(domain(entity))));
+    const air = this.home.air.includes(device);
+    const entities = device.entities.filter(entity => entity !== device.climate && entity !== device.player &&
+      (!air || !Object.values(device.commands).includes(entity)));
     return html`
       ${this.back(roomUrl(device.room), device.room.name)}
       <header class="page-heading subheading">
         <div><h1>${device.name}</h1><p>${device.room.name}</p></div>
-        ${this.hass.user?.is_admin ? html`<a class="quiet-link" href="/config/devices/device/${device.id}">Device settings${icon("mdi:chevron-right")}</a>` : nothing}
+        ${this.hass.user?.is_admin && device.deviceId ? html`<a class="quiet-link" href="/config/devices/device/${device.deviceId}">Device settings${icon("mdi:chevron-right")}</a>` : nothing}
       </header>
-      ${device.kind === "ac" ? html`<div class="detail-remote">${this.renderRemote(device)}</div>` : nothing}
+      ${air ? html`<div class="detail-remote">${this.renderRemote(device)}</div>` : nothing}
       ${device.player ? this.renderMedia(device) : nothing}
-      ${sensors.length ? html`<section class="status detail-status"><header class="section-heading"><h2>Device status</h2></header>
-        ${this.renderSensorList(sensors)}</section>` : nothing}
-      ${!device.player && !sensors.length && device.kind !== "ac" ?
-        html`<p class="empty">This device has no panel controls or readings.</p>` : nothing}
+      ${entities.length ? html`<section class="status detail-status"><header class="section-heading"><h2>Entities</h2></header>
+        ${this.renderEntityList(entities)}</section>` : nothing}
     `;
+  }
+
+  renderEntityList(entities) {
+    return html`<div class="status-list">
+      ${repeat(entities, entity => entity.entity_id, entity => {
+        const id = entity.entity_id;
+        const state = this.hass.states[id];
+        const service = quickToggle(state, entity);
+        const name = entityLabel(entity, state);
+        const label = service === "turn_on" ? "Turn on" : "Turn off";
+        return html`<div class="entity-row">
+          <button type="button" class="status-row device-row" @click=${() => this.moreInfo(id)}>
+            <span class="status-icon">${icon(entityIcon(entity))}</span>
+            <span class="row-name">${name}<small>${displayState(this.hass, state)}</small></span>
+            ${icon("mdi:chevron-right")}
+          </button>
+          ${service ? this.action(`${label} ${name}`, {symbol:"mdi:power", iconOnly:true,
+            style:state.state === "on" ? "primary" : "", disabled:!this.endpoint(id),
+            run:() => void this.invoke(domain(entity), service, id, label)}) : nothing}
+        </div>`;
+      })}
+    </div>`;
   }
 
   renderSensorList(sensors) {
@@ -763,6 +857,9 @@ class NocturneHomePanel extends LitElement {
   }
 }
 
+if (!customElements.get("nocturne-home")) {
+  customElements.define("nocturne-home", NocturneHomePanel);
+}
 if (!customElements.get("cinema-home-panel")) {
-  customElements.define("cinema-home-panel", NocturneHomePanel);
+  customElements.define("cinema-home-panel", class extends NocturneHomePanel {});
 }
