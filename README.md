@@ -1,10 +1,10 @@
-# Cinema Home
+# Nocturne Home
 
 A dark, responsive Home Assistant sidebar panel for Xiaomi Home devices. See what's running, reach common controls, and browse devices by room from a phone or desktop.
 
-[简体中文](README.zh-CN.md) · [Download the latest release](https://github.com/Vanlee0129/cinema-home-panel/releases/latest)
+[简体中文](README.zh-CN.md) · [Download the latest release](https://github.com/Vanlee0129/nocturne-home/releases/latest)
 
-![Cinema Home desktop overview in English with climate, media and laundry controls](docs/images/desktop-overview.webp)
+![Nocturne Home desktop overview in English with climate, media and laundry controls](docs/images/desktop-overview.webp)
 
 ## Features
 
@@ -24,20 +24,22 @@ All screenshots use sample devices and readings.
 ## Installation
 
 1. Set up Xiaomi Home in Home Assistant, confirm your devices appear, and assign them to areas. [Xiaomi Home integration](https://github.com/XiaoMi/ha_xiaomi_home)
-2. Download `cinema-home-panel.zip` from the [latest release](https://github.com/Vanlee0129/cinema-home-panel/releases/latest). Extract the included `cinema-home-panel` folder into your Home Assistant configuration directory's `www` folder. The module should be at `<config>/www/cinema-home-panel/cinema-home-panel.js`, with the `assets` folder beside it.
+2. Download `nocturne-home.zip` from the [latest release](https://github.com/Vanlee0129/nocturne-home/releases/latest). Extract the included `cinema-home-panel` folder into your Home Assistant configuration directory's `www` folder. The module should be at `<config>/www/cinema-home-panel/cinema-home-panel.js`, with the `assets` folder beside it.
 3. Add this entry to `configuration.yaml`. If the file already contains a `panel_custom` section, append the list item under it.
 
    ```yaml
    panel_custom:
      - name: cinema-home-panel
-       sidebar_title: Cinema Home
+       sidebar_title: Nocturne Home
        sidebar_icon: mdi:home-variant-outline
        url_path: cinema-home
-       module_url: /local/cinema-home-panel/cinema-home-panel.js?v=1.0.0
+       module_url: /local/cinema-home-panel/cinema-home-panel.js?v=1.0.1
        require_admin: true
    ```
 
-4. Check the configuration and restart Home Assistant. Open **Cinema Home** in the sidebar. [Home Assistant custom panel documentation](https://www.home-assistant.io/integrations/panel_custom/)
+4. Check the configuration and restart Home Assistant. Open **Nocturne Home** in the sidebar. [Home Assistant custom panel documentation](https://www.home-assistant.io/integrations/panel_custom/)
+
+**Upgrading from v1.0.0?** Replace the existing panel files with the archive contents, then update the sidebar title and version query using the configuration above.
 
 ## Usage
 

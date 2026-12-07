@@ -1,10 +1,10 @@
-# Cinema Home
+# Nocturne Home
 
-Cinema Home 是一套面向小米米家设备的 Home Assistant 深色侧栏面板。手机和桌面都可以查看设备状态、执行常用操作，也可以按房间浏览设备。
+Nocturne Home 是一套面向小米米家设备的 Home Assistant 深色侧栏面板。手机和桌面都可以查看设备状态、执行常用操作，也可以按房间浏览设备。
 
-[English](README.md) · [下载最新版本](https://github.com/Vanlee0129/cinema-home-panel/releases/latest)
+[English](README.md) · [下载最新版本](https://github.com/Vanlee0129/nocturne-home/releases/latest)
 
-![Cinema Home 英文桌面总览，展示空调、影音和洗烘控件](docs/images/desktop-overview.webp)
+![Nocturne Home 英文桌面总览，展示空调、影音和洗烘控件](docs/images/desktop-overview.webp)
 
 ## 功能
 
@@ -24,20 +24,22 @@ Cinema Home 是一套面向小米米家设备的 Home Assistant 深色侧栏面�
 ## 安装
 
 1. 在 Home Assistant 配置 Xiaomi Home 集成，确认设备已导入，并为设备指定区域。[Xiaomi Home 集成](https://github.com/XiaoMi/ha_xiaomi_home)
-2. 从[最新版本](https://github.com/Vanlee0129/cinema-home-panel/releases/latest)下载 `cinema-home-panel.zip`。将内含的 `cinema-home-panel` 文件夹解压到 Home Assistant 配置目录的 `www` 下。模块路径应为 `<config>/www/cinema-home-panel/cinema-home-panel.js`，`assets` 文件夹与模块同级。
+2. 从[最新版本](https://github.com/Vanlee0129/nocturne-home/releases/latest)下载 `nocturne-home.zip`。将内含的 `cinema-home-panel` 文件夹解压到 Home Assistant 配置目录的 `www` 下。模块路径应为 `<config>/www/cinema-home-panel/cinema-home-panel.js`，`assets` 文件夹与模块同级。
 3. 将以下配置添加到 `configuration.yaml`。已有 `panel_custom` 时，将列表项追加到原有配置下。
 
    ```yaml
    panel_custom:
      - name: cinema-home-panel
-       sidebar_title: Cinema Home
+       sidebar_title: Nocturne Home
        sidebar_icon: mdi:home-variant-outline
        url_path: cinema-home
-       module_url: /local/cinema-home-panel/cinema-home-panel.js?v=1.0.0
+       module_url: /local/cinema-home-panel/cinema-home-panel.js?v=1.0.1
        require_admin: true
    ```
 
-4. 检查配置并重启 Home Assistant，然后在侧栏打开 **Cinema Home**。[Home Assistant 自定义面板文档](https://www.home-assistant.io/integrations/panel_custom/)
+4. 检查配置并重启 Home Assistant，然后在侧栏打开 **Nocturne Home**。[Home Assistant 自定义面板文档](https://www.home-assistant.io/integrations/panel_custom/)
+
+**从 v1.0.0 升级？** 用安装包内的文件覆盖现有面板，再按上面的配置更新侧栏标题和版本参数。
 
 ## 使用
 

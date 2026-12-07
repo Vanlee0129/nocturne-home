@@ -27,7 +27,7 @@ const finishTime = new Intl.DateTimeFormat("en-US", { hour: "2-digit", minute: "
 const clock = minutes => minutes === undefined ? "—:—" :
   [Math.floor(minutes / 60), minutes % 60].map(part => String(part).padStart(2, "0")).join(":");
 
-class CinemaHomePanel extends LitElement {
+class NocturneHomePanel extends LitElement {
   static styles = [unsafeCSS(tokens), unsafeCSS(css)];
 
   static properties = {
@@ -103,7 +103,7 @@ class CinemaHomePanel extends LitElement {
       }, `${registry}_registry_updated`).then(unsubscribe => {
         if (this.isConnected && this.watchedConnection === connection) this.unsubscribe.push(unsubscribe);
         else unsubscribe();
-      }).catch(error => console.debug("Cinema Home could not subscribe to registry updates", error));
+      }).catch(error => console.debug("Nocturne Home could not subscribe to registry updates", error));
     }
   }
 
@@ -139,7 +139,7 @@ class CinemaHomePanel extends LitElement {
       this.home = organize(areas, devices, entities);
     } catch (error) {
       this.failed = true;
-      console.warn("Cinema Home could not read the device registry", error);
+      console.warn("Nocturne Home could not read the device registry", error);
     } finally {
       this.loading = false;
     }
@@ -159,7 +159,7 @@ class CinemaHomePanel extends LitElement {
       this.notify(`${label} command sent.`);
     } catch (error) {
       this.notify("The command failed. Check the device connection and try again.", true);
-      console.warn("Cinema Home device command failed", error);
+      console.warn("Nocturne Home device command failed", error);
     } finally {
       this.busy = undefined;
     }
@@ -269,7 +269,7 @@ class CinemaHomePanel extends LitElement {
               @click=${() => this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles:true, composed:true }))}>
               ${icon("mdi:menu")}
             </button>` : nothing}
-            <a class="brand" href="#overview" aria-label="Cinema Home">Cinema Home</a>
+            <a class="brand" href="#overview" aria-label="Nocturne Home">Nocturne Home</a>
             <nav aria-label="Panel navigation">
               ${navigation.map(([key, label]) => html`
                 <a href="#${key}" aria-current=${key === active ? "page" : nothing}>${label}</a>`)}
@@ -761,5 +761,5 @@ class CinemaHomePanel extends LitElement {
 }
 
 if (!customElements.get("cinema-home-panel")) {
-  customElements.define("cinema-home-panel", CinemaHomePanel);
+  customElements.define("cinema-home-panel", NocturneHomePanel);
 }
