@@ -1,3 +1,5 @@
+<img src="assets/nocturne-logo.webp" alt="Nocturne Home logo" width="88" height="88">
+
 # Nocturne Home
 
 A dark, responsive Home Assistant sidebar panel for Xiaomi Home devices. See what's running, reach common controls, and browse devices by room from a phone or desktop.
@@ -33,13 +35,13 @@ All screenshots use sample devices and readings.
        sidebar_title: Nocturne Home
        sidebar_icon: mdi:home-variant-outline
        url_path: cinema-home
-       module_url: /local/cinema-home-panel/cinema-home-panel.js?v=1.0.1
+       module_url: /local/cinema-home-panel/cinema-home-panel.js?v=1.0.2
        require_admin: true
    ```
 
 4. Check the configuration and restart Home Assistant. Open **Nocturne Home** in the sidebar. [Home Assistant custom panel documentation](https://www.home-assistant.io/integrations/panel_custom/)
 
-**Upgrading from v1.0.0?** Replace the existing panel files with the archive contents, then update the sidebar title and version query using the configuration above.
+**Upgrading an existing installation?** Replace the existing panel files with the archive contents, then update the sidebar title and version query using the configuration above.
 
 ## Usage
 

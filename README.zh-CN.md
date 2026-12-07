@@ -1,3 +1,5 @@
+<img src="assets/nocturne-logo.webp" alt="Nocturne Home 标志" width="88" height="88">
+
 # Nocturne Home
 
 Nocturne Home 是一套面向小米米家设备的 Home Assistant 深色侧栏面板。手机和桌面都可以查看设备状态、执行常用操作，也可以按房间浏览设备。
@@ -33,13 +35,13 @@ Nocturne Home 是一套面向小米米家设备的 Home Assistant 深色侧栏�
        sidebar_title: Nocturne Home
        sidebar_icon: mdi:home-variant-outline
        url_path: cinema-home
-       module_url: /local/cinema-home-panel/cinema-home-panel.js?v=1.0.1
+       module_url: /local/cinema-home-panel/cinema-home-panel.js?v=1.0.2
        require_admin: true
    ```
 
 4. 检查配置并重启 Home Assistant，然后在侧栏打开 **Nocturne Home**。[Home Assistant 自定义面板文档](https://www.home-assistant.io/integrations/panel_custom/)
 
-**从 v1.0.0 升级？** 用安装包内的文件覆盖现有面板，再按上面的配置更新侧栏标题和版本参数。
+**升级现有面板？** 用安装包内的文件覆盖现有面板，再按上面的配置更新侧栏标题和版本参数。
 
 ## 使用
 

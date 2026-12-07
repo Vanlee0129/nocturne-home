@@ -11,7 +11,8 @@ button:disabled, select:disabled { cursor: default; }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 main:focus { outline: none; }
 ha-icon { --mdc-icon-size: 24px; inline-size: var(--mdc-icon-size); block-size: var(--mdc-icon-size); display: inline-grid; place-items: center; flex-shrink: 0; }
-.brand { flex-shrink: 0; font-size: 20px; font-weight: 700; line-height: 28px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; white-space: nowrap; font-size: 20px; font-weight: 700; line-height: 28px; }
+.brand img { display: block; flex-shrink: 0; object-fit: contain; }
 nav { display: flex; align-items: center; gap: 32px; }
 nav a { display: grid; place-items: center; position: relative; min-height: 44px; color: var(--muted); white-space: nowrap; font-size: 15px; }
 nav a:hover, nav a[aria-current="page"] { color: var(--ink); }
@@ -441,6 +442,8 @@ button.summary-row:hover { background: var(--surface-high); }
   .sensor-sheet { padding: 18px; }
 }
 @container (max-width: 370px) {
+  .brand { font-size: 17px; gap: 5px; }
+  .brand img { width: 22px; height: 22px; }
   .control-grid > section { padding: 14px; }
   .action-content { gap: 4px; }
   .laundry-actions .action-content ha-icon { --mdc-icon-size: 16px; }

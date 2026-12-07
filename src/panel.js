@@ -269,7 +269,10 @@ class NocturneHomePanel extends LitElement {
               @click=${() => this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles:true, composed:true }))}>
               ${icon("mdi:menu")}
             </button>` : nothing}
-            <a class="brand" href="#overview" aria-label="Nocturne Home">Nocturne Home</a>
+            <a class="brand" href="#overview">
+              <img src="/local/cinema-home-panel/assets/nocturne-logo.webp" alt="" width="26" height="26">
+              <span>Nocturne Home</span>
+            </a>
             <nav aria-label="Panel navigation">
               ${navigation.map(([key, label]) => html`
                 <a href="#${key}" aria-current=${key === active ? "page" : nothing}>${label}</a>`)}
