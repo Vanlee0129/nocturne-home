@@ -81,6 +81,7 @@ h3 { font-size: 15px; line-height: 20px; font-weight: 500; }
 .segments .action[aria-pressed="true"] { background: var(--primary); color: var(--primary-ink); }
 .air-summary { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 12px; }
 .telemetry, .countdown { font: 500 44px/48px var(--numbers); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.remote .telemetry { font-family: var(--body); }
 .power { flex-shrink: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .power .action { min-width: 59px; }
 .overview-remote .power .action-content ha-icon { display: none; }
