@@ -5,6 +5,13 @@
 <h1 align="center">Nocturne Home</h1>
 
 <p align="center">
+  <a href="#安装"><img alt="手动安装" src="https://img.shields.io/badge/install-manual-orange"></a>
+  <a href="https://github.com/Vanlee0129/nocturne-home/releases/latest"><img alt="最新版本" src="https://img.shields.io/github/v/release/Vanlee0129/nocturne-home"></a>
+  <a href="https://github.com/Vanlee0129/nocturne-home/releases"><img alt="发布包下载量" src="https://img.shields.io/github/downloads/Vanlee0129/nocturne-home/total"></a>
+  <a href="tsconfig.json"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-blue?logo=typescript"></a>
+</p>
+
+<p align="center">
   Nocturne Home 是一套支持手机和桌面的 Home Assistant 控制面板。按房间查看设备，把日常操作集中在一个界面。
 </p>
 
@@ -15,13 +22,45 @@
 
 ![Nocturne Home 英文桌面总览，展示空调、影音和洗烘控件](docs/images/desktop-overview.webp)
 
-## 功能
+## 面板组件
 
-- **总览** 集中展示温控、影音、常用设备操作和传感器读数。
-- **标准实体** 支持温控模式和目标温度、灯光和开关、影音播放和音量。窗帘、风扇、门锁等设备的更多操作可从实体详情打开。
-- **房间与设备** 按 Home Assistant 的区域划分展示设备。设备列表支持按名称、房间或型号搜索。
-- **洗烘详情** 在兼容设备上展示阶段、剩余时间和程序控制。手机上的选择器从底部打开。
-- **键盘操作** 支持用方向键在常用控件之间移动，也支持通过键盘选择菜单选项。
+点选组件可查看它展示的内容，以及使用哪些 Home Assistant 实体。
+
+- 🏠 [总览](#总览)
+- 🌡️ [温控](#温控)
+- 📺 [影音](#影音)
+- 💡 [灯光与开关](#灯光与开关)
+- 🧺 [洗烘](#洗烘)
+- 🚪 [房间与设备目录](#房间与设备目录)
+- 📊 [实体详情](#实体详情)
+
+### 总览
+
+当客厅有对应传感器时，首页会显示室内温度和湿度。这里也集中展示温控、影音和房间入口。检测到兼容的洗烘设备时会显示洗烘卡片，否则显示常用设备和快捷操作。
+
+### 温控
+
+支持在 `climate` 实体提供相应功能时切换运行模式和调整目标温度，也可以通过房间标签切换设备。兼容的单向红外遥控支持电源、温度和风速指令。没有温度读数时显示横线。
+
+### 影音
+
+支持对 `media_player` 实体执行播放、暂停、静音和音量调节。房间页和设备详情会根据实体能力提供更多控件。
+
+### 灯光与开关
+
+设备列表中的快捷按钮可以开关 `light` 和 `switch` 实体。点选实体行可打开 Home Assistant 提供的完整控件。
+
+### 洗烘
+
+设备集成提供相关数据时，可查看当前阶段、剩余时间和近期完成记录。兼容设备还支持电源、启动、暂停、停止和程序选择。手机上的设备与程序选择器从底部打开。
+
+### 房间与设备目录
+
+按照 Home Assistant 的区域配置浏览设备，可用名称、所在房间或型号搜索。目录也会列出独立实体。
+
+### 实体详情
+
+窗帘、风扇和门锁等设备的更多控件可从 Home Assistant 的实体弹窗打开。洗烘传感器详情会显示 Home Assistant 已记录的近期状态。使用键盘时，可用方向键在面板控件间移动。
 
 ## 手机预览
 
@@ -42,8 +81,8 @@
      - name: nocturne-home
        sidebar_title: Nocturne Home
        sidebar_icon: mdi:home-variant-outline
-       url_path: cinema-home
-       module_url: /local/nocturne-home/nocturne-home.js?v=1.1.0
+       url_path: nocturne-home
+       module_url: /local/nocturne-home/nocturne-home.js?v=1.1.1
        require_admin: true
    ```
 
@@ -63,10 +102,11 @@
 
 ```sh
 npm ci
+npm run typecheck
 npm run build
 ```
 
-构建产物为 `dist/nocturne-home.js`。测试本地构建时，按安装章节的目录结构将该文件和 `assets/` 复制到 `<config>/www/nocturne-home/`。
+源码位于 `src/`，使用 TypeScript 严格模式检查。构建产物为 `dist/nocturne-home.js`。测试本地构建时，按安装章节的目录结构将该文件和 `assets/` 复制到 `<config>/www/nocturne-home/`。
 
 ## 常见问题
 

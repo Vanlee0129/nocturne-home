@@ -1,10 +1,20 @@
 import { html } from "lit";
 import { repeat } from "lit/directives/repeat.js";
 
-const typeAhead = new WeakMap();
-const isSheet = picker => getComputedStyle(picker).getPropertyValue("--picker-presentation").trim() === "sheet";
+interface SelectOptions {
+  id: string;
+  label: string;
+  options: readonly { value: string; label: string }[];
+  value: string;
+  disabled?: boolean;
+  mobilePrefix?: boolean;
+  onChange(value: string): void;
+}
 
-function placePicker(trigger, picker) {
+const typeAhead = new WeakMap<HTMLDialogElement, { prefix: string; time: number }>();
+const isSheet = (picker: HTMLDialogElement) => getComputedStyle(picker).getPropertyValue("--picker-presentation").trim() === "sheet";
+
+function placePicker(trigger: HTMLButtonElement, picker: HTMLDialogElement) {
   const anchor = trigger.getBoundingClientRect();
   const viewport = window.visualViewport;
   const leftEdge = viewport?.offsetLeft ?? 0;
@@ -26,36 +36,38 @@ function placePicker(trigger, picker) {
   });
 }
 
-function focusOption(option) {
+function focusOption(option: HTMLButtonElement) {
   const list = option.parentElement;
-  const last = list.querySelector('[tabindex="0"]');
+  const last = list?.querySelector<HTMLButtonElement>('[tabindex="0"]');
   if (last) last.tabIndex = -1;
   option.tabIndex = 0;
   option.focus({preventScroll:true});
   option.scrollIntoView({block:"nearest",inline:"nearest"});
 }
 
-function openPicker(trigger) {
+function openPicker(trigger: EventTarget | null) {
+  if (!(trigger instanceof HTMLButtonElement)) return;
   const picker = trigger.nextElementSibling;
-  if (picker.open || trigger.disabled) return;
+  if (!(picker instanceof HTMLDialogElement) || picker.open || trigger.disabled) return;
   trigger.focus({preventScroll:true});
   picker.removeAttribute("style");
   picker.showModal();
   trigger.setAttribute("aria-expanded", "true");
   if (!isSheet(picker)) placePicker(trigger, picker);
-  const option = picker.querySelector('[aria-selected="true"]') ?? picker.querySelector('[role="option"]');
+  const option = picker.querySelector<HTMLButtonElement>('[aria-selected="true"]') ?? picker.querySelector<HTMLButtonElement>('[role="option"]');
   if (option) focusOption(option);
 }
 
-function navigateOptions(event) {
+function navigateOptions(event: KeyboardEvent) {
   const picker = event.currentTarget;
+  if (!(picker instanceof HTMLDialogElement)) return;
   if (event.key === "Tab") {
     if (!isSheet(picker)) picker.close();
     return;
   }
   if (event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
-  const options = [...picker.querySelectorAll('[role="option"]')];
-  const current = options.indexOf(event.target);
+  const options = [...picker.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+  const current = event.target instanceof HTMLButtonElement ? options.indexOf(event.target) : -1;
   let next;
   switch (event.key) {
     case "ArrowDown": next = options[Math.min(current + 1, options.length - 1)]; break;
@@ -76,15 +88,19 @@ function navigateOptions(event) {
   if (next) focusOption(next);
 }
 
-export function panelSelect({id, label, options, value, disabled = false, mobilePrefix = false, onChange}) {
+function closePicker(event: MouseEvent) {
+  if (event.currentTarget instanceof HTMLButtonElement) event.currentTarget.closest("dialog")?.close();
+}
+
+export function panelSelect({id, label, options, value, disabled = false, mobilePrefix = false, onChange}: SelectOptions) {
   const selected = options.find(option => option.value === value);
   const currentLabel = selected?.label ?? value;
   return html`
     <div class="panel-select">
       <button type="button" class="panel-select-trigger" aria-label=${`${label}: ${currentLabel}`}
         aria-haspopup="dialog" aria-expanded="false" aria-controls=${id} ?disabled=${disabled}
-        @click=${event => openPicker(event.currentTarget)}
-        @keydown=${event => {
+        @click=${(event: MouseEvent) => openPicker(event.currentTarget)}
+        @keydown=${(event: KeyboardEvent) => {
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
             event.preventDefault();
             openPicker(event.currentTarget);
@@ -94,14 +110,15 @@ export function panelSelect({id, label, options, value, disabled = false, mobile
         <ha-icon .icon=${"mdi:chevron-down"} aria-hidden="true"></ha-icon>
       </button>
       <dialog class="panel-select-popup" id=${id} aria-label=${label} @keydown=${navigateOptions}
-        @close=${event => {
+        @close=${(event: Event) => {
           const picker = event.currentTarget;
+          if (!(picker instanceof HTMLDialogElement)) return;
           typeAhead.delete(picker);
-          if (!picker.open) picker.previousElementSibling.setAttribute("aria-expanded", "false");
+          if (!picker.open) picker.previousElementSibling?.setAttribute("aria-expanded", "false");
         }}
-        @click=${event => {
+        @click=${(event: MouseEvent) => {
           const picker = event.currentTarget;
-          if (event.target !== picker) return;
+          if (!(picker instanceof HTMLDialogElement) || event.target !== picker) return;
           const box = picker.getBoundingClientRect();
           if (event.clientX < box.left || event.clientX >= box.right ||
               event.clientY < box.top || event.clientY >= box.bottom) picker.close();
@@ -109,7 +126,7 @@ export function panelSelect({id, label, options, value, disabled = false, mobile
         <div class="panel-select-header">
           <h2>${label}</h2>
           <button type="button" class="icon-button" aria-label="Close picker"
-            @click=${event => event.currentTarget.closest("dialog").close()}>
+            @click=${closePicker}>
             <ha-icon .icon=${"mdi:close"} aria-hidden="true"></ha-icon>
           </button>
         </div>
@@ -117,8 +134,8 @@ export function panelSelect({id, label, options, value, disabled = false, mobile
           ${repeat(options, option => option.value, option => html`
             <button type="button" class="panel-select-option" role="option" aria-selected=${option === selected}
               tabindex=${option === (selected ?? options[0]) ? 0 : -1}
-              @click=${event => {
-                event.currentTarget.closest("dialog").close();
+              @click=${(event: MouseEvent) => {
+                closePicker(event);
                 if (!disabled && option.value !== value) onChange(option.value);
               }}>
               <span>${option.label}</span><ha-icon .icon=${"mdi:check"} aria-hidden="true"></ha-icon>

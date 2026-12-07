@@ -1,15 +1,17 @@
 {
   "name": "nocturne-home",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild src/panel.js --bundle --target=es2022 --format=esm --loader:.css=text --minify --legal-comments=eof --outfile=dist/nocturne-home.js"
+    "build": "esbuild src/panel.ts --bundle --target=es2022 --format=esm --loader:.css=text --minify --legal-comments=eof --outfile=dist/nocturne-home.js",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "lit": "3.3.3"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
   }
 }

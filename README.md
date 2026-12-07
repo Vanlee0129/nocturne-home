@@ -5,6 +5,13 @@
 <h1 align="center">Nocturne Home</h1>
 
 <p align="center">
+  <a href="#installation"><img alt="Installation: manual" src="https://img.shields.io/badge/install-manual-orange"></a>
+  <a href="https://github.com/Vanlee0129/nocturne-home/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Vanlee0129/nocturne-home"></a>
+  <a href="https://github.com/Vanlee0129/nocturne-home/releases"><img alt="Release downloads" src="https://img.shields.io/github/downloads/Vanlee0129/nocturne-home/total"></a>
+  <a href="tsconfig.json"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-blue?logo=typescript"></a>
+</p>
+
+<p align="center">
   A responsive control panel for Home Assistant. Browse your home by room and keep everyday controls within reach on mobile or desktop.
 </p>
 
@@ -15,13 +22,45 @@
 
 ![Nocturne Home desktop overview in English with climate, media and laundry controls](docs/images/desktop-overview.webp)
 
-## Features
+## Panel components
 
-- **Overview** brings together climate, media, quick device controls, and selected sensor readings.
-- **Standard entities** provide climate modes and setpoints, light and switch toggles, and media playback and volume. Open a device's entity details for additional controls, including covers, fans, and locks.
-- **Rooms and devices** follow Home Assistant's area assignments. The device list supports search by name, room, or model.
-- **Laundry details** show the cycle, time remaining, and program controls on supported appliances. On phones, selectors open in a bottom sheet.
-- **Keyboard navigation** supports arrow-key movement between common controls and keyboard selection in menus.
+Choose a component below to see what it displays and which Home Assistant entities it uses.
+
+- 🏠 [Overview](#overview)
+- 🌡️ [Climate](#climate)
+- 📺 [Media](#media)
+- 💡 [Lights and switches](#lights-and-switches)
+- 🧺 [Laundry](#laundry)
+- 🚪 [Rooms and device directory](#rooms-and-device-directory)
+- 📊 [Entity details](#entity-details)
+
+### Overview
+
+See indoor temperature and humidity when the living room has matching sensors. The page also includes climate and media controls and quick access to rooms. It shows a laundry card when a compatible appliance is found, or a device shortlist with common controls.
+
+### Climate
+
+Control a `climate` entity's HVAC mode and target temperature where supported. Change rooms with the room tabs. Compatible one-way infrared controllers expose power, temperature and fan commands. A dash appears when there is no temperature reading.
+
+### Media
+
+Play, pause, mute and adjust volume on supported `media_player` entities. Room and device views expose additional controls according to the entity's capabilities.
+
+### Lights and switches
+
+Turn `light` and `switch` entities on or off from device lists that show quick controls. Open the entity row for the full Home Assistant controls.
+
+### Laundry
+
+See cycle stage, remaining time and recent completed cycles when the appliance integration exposes the relevant data. Compatible devices can also expose power, start, pause, stop and program controls. The device and program pickers open as bottom sheets on phones.
+
+### Rooms and device directory
+
+Browse devices using your Home Assistant area assignments. Search the directory by device name, room or model. Standalone entities can appear in the directory too.
+
+### Entity details
+
+Open Home Assistant's entity dialog for more controls, including covers, fans and locks. Laundry sensor details show recent history when Home Assistant has recorded it. On a keyboard, use the arrow keys to move between panel controls.
 
 ## Mobile preview
 
@@ -42,8 +81,8 @@ All screenshots use sample devices and readings.
      - name: nocturne-home
        sidebar_title: Nocturne Home
        sidebar_icon: mdi:home-variant-outline
-       url_path: cinema-home
-       module_url: /local/nocturne-home/nocturne-home.js?v=1.1.0
+       url_path: nocturne-home
+       module_url: /local/nocturne-home/nocturne-home.js?v=1.1.1
        require_admin: true
    ```
 
@@ -63,10 +102,11 @@ Run these commands in the repository with Node.js 22 or newer.
 
 ```sh
 npm ci
+npm run typecheck
 npm run build
 ```
 
-The build writes `dist/nocturne-home.js`. To install a development build, copy that file and the `assets/` folder into `<config>/www/nocturne-home/` using the layout above.
+The source is in `src/`. Type checking uses TypeScript strict mode. The build writes `dist/nocturne-home.js`. To install a development build, copy that file and the `assets/` folder into `<config>/www/nocturne-home/` using the layout above.
 
 ## Troubleshooting
 
