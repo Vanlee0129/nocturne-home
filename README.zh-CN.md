@@ -97,7 +97,7 @@
        sidebar_title: Nocturne Home
        sidebar_icon: mdi:home-variant-outline
        url_path: nocturne-home
-       module_url: /local/nocturne-home/nocturne-home.js?v=1.1.2
+       module_url: /local/nocturne-home/nocturne-home.js?v=1.1.3
        require_admin: true
    ```
 

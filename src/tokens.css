@@ -16,7 +16,6 @@
   --error: #ffb4ab;
   --error-bg: #482532;
   --body: "PingFang SC", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif;
-  --numbers: Georgia, "Times New Roman", serif;
   --frame: min(100% - 96px, 1184px);
   --radius: 12px;
   --control-radius: 8px;

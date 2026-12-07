@@ -80,8 +80,7 @@ h3 { font-size: 15px; line-height: 20px; font-weight: 500; }
 .segments .action { min-height: 30px; padding-inline: 11px; white-space: nowrap; background: transparent; color: var(--muted); font-size: 13px; }
 .segments .action[aria-pressed="true"] { background: var(--primary); color: var(--primary-ink); }
 .air-summary { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 12px; }
-.telemetry, .countdown { font: 500 44px/48px var(--numbers); letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.remote .telemetry { font-family: var(--body); }
+.telemetry, .countdown { font-size: 44px; font-weight: 500; line-height: 48px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .power { flex-shrink: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .power .action { min-width: 59px; }
 .overview-remote .power .action-content ha-icon { display: none; }
@@ -215,7 +214,7 @@ h3 { font-size: 15px; line-height: 20px; font-weight: 500; }
 .laundry-readout header, .sensor-sheet header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .laundry-readout header p, .laundry-control header p { color: var(--muted); font-size: 13px; }
 .countdown { font-size: 48px; line-height: 58px; margin-top: 4px; }
-.countdown span { display: inline-block; margin-left: 12px; font: 500 20px/28px var(--body); color: var(--muted); }
+.countdown span { display: inline-block; margin-left: 12px; font-size: 20px; font-weight: 500; line-height: 28px; color: var(--muted); }
 .cycle-stages { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 13px; }
 .cycle-stages li::before { content: ""; height: 8px; display: block; margin-bottom: 8px; border-radius: 999px; background: var(--surface-high); }
 .cycle-stages .current, .cycle-stages .completed { color: var(--ink); }
