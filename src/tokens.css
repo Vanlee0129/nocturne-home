@@ -1,0 +1,23 @@
+:host {
+  --canvas: #111317;
+  --surface: #131416;
+  --surface-low: #1a1c20;
+  --surface-raised: #1e2024;
+  --surface-high: #282a2e;
+  --surface-lowest: #0c0e12;
+  --hover: #333539;
+  --ink: #e2e2e8;
+  --muted: #cac6bc;
+  --secondary: #b8c8df;
+  --line: #ffffff18;
+  --focus: #e5e1d9;
+  --primary: #e5e1d9;
+  --primary-ink: #1c1b16;
+  --error: #ffb4ab;
+  --error-bg: #482532;
+  --body: "PingFang SC", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif;
+  --numbers: Georgia, "Times New Roman", serif;
+  --frame: min(100% - 96px, 1184px);
+  --radius: 12px;
+  --control-radius: 8px;
+}

@@ -1,0 +1,15 @@
+{
+  "name": "cinema-home-panel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/panel.js --bundle --target=es2022 --format=esm --loader:.css=text --minify --legal-comments=eof --outfile=dist/cinema-home-panel.js"
+  },
+  "dependencies": {
+    "lit": "3.3.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
